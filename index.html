@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>今日の二次元美少女</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        .last-updated {
+            margin-top: 10px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>今日の二次元美少女</h1>
+        <p>2時間ごとに新しい画像が自動で生成されます。</p>
+        <img id="generated-image" src="" alt="生成された画像">
+        <p class="last-updated" id="timestamp"></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('latest_image_url.txt?' + new Date().getTime())
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('最新の画像URLが見つかりません');
+                    }
+                    return response.text();
+                })
+                .then(url => {
+                    const imgElement = document.getElementById('generated-image');
+                    const timestampElement = document.getElementById('timestamp');
+                    
+                    imgElement.src = url;
+                    
+                    const now = new Date();
+                    const formattedDate = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    timestampElement.textContent = `最終更新: ${formattedDate}`;
+                })
+                .catch(error => {
+                    console.error('エラー:', error);
+                    document.getElementById('generated-image').src = 'https://via.placeholder.com/800x600?text=Image+Not+Found';
+                    document.getElementById('timestamp').textContent = 'エラー: 画像を取得できませんでした';
+                });
+        });
+    </script>
+</body>
+</html>
